@@ -12,6 +12,33 @@ tile-grid cartogram of U.S. states, with topic, sentiment and weekly-distributio
 > *Cartography and Geographic Information Science*, 46(1), 57–71.
 > https://doi.org/10.1080/15230406.2018.1510343
 
+## Two versions
+
+| Version | Folder | Address |
+|---|---|---|
+| Original app, restored from the Web Archive | repository root | https://caglarkoylu.github.io/carsentogram/ |
+| Rebuilt, editable version matching the paper's figures | [`v2/`](v2/) | https://caglarkoylu.github.io/carsentogram/v2/ |
+
+### Editing v2
+
+There is no build step: edit a file, push, and GitHub Pages serves it. It uses React and D3,
+loaded from cdn.jsdelivr.net at the versions pinned in `v2/index.html`.
+
+- `v2/src/constants.js`: colors, topic names, titles, week labels, figure dimensions
+- `v2/src/figure.js`: keyword clouds and the tile cartogram (Figures 3, 4 and 6)
+- `v2/src/tweetview.js`: Tweet View (Figure 5)
+- `v2/src/charts.js`: bar charts; `model.js`: data totals and tile sizes; `clouds.js`: word layout
+- `v2/src/app.js`: toolbar, captions, tooltip and help text
+- `v2/data/*.json`: the data extracted from the original bundle
+
+Data limits: the 500 archived sample tweets are all from the first week after the ban and carry
+no state, so Tweet View shows the same sample for every state. Montana is not in the data.
+
+Differences from the original app: in Sentiment View, tiles are sized by extreme tweets, as the
+paper describes; relative scaling uses one 0-100% scale for all tiles; and relative Distribution
+View shows each week's share of the state's own tweets (in the original, that switch had no
+visible effect).
+
 ## About this deployment
 
 The original React app was hosted at `ryan-p-larson.github.io/paper/`. Its source repository
