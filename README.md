@@ -54,22 +54,20 @@ the state's own tweets (in the original, that switch had no visible effect).
 ## About the archived version
 
 The original React app was hosted at `ryan-p-larson.github.io/paper/`. `archive/` holds the
-**compiled production build** captured by the Internet Archive on 2020-09-19:
-
-https://web.archive.org/web/20200919063532/https://ryan-p-larson.github.io/paper/
+**compiled production build** of that app.
 
 Its React source is at https://github.com/rl-grimey/paper. All its data is embedded in the
 JavaScript bundle, so it is fully static.
 
-### Changes from the archived build
+### Changes from the original build
 
-The files in `archive/` are byte-for-byte the archived files, except:
+The files in `archive/` are byte-for-byte the original build, except:
 
 - `index.html`: asset paths changed from `/paper/...` to relative `./...`.
 - `static/js/main.243aca32.js`: two minimal patches
   - webpack public path `"/paper/"` → `"./"`
   - service-worker registration disabled (`if("serviceWorker"in navigator)` → `if(!1)`),
-    because the original `service-worker.js` wasn't archived.
+    because the original `service-worker.js` isn't available.
 - `.nojekyll` (repository root) added so GitHub Pages serves the files as is.
 
 External dependencies loaded at runtime: Bootstrap 3.3.7 CSS (maxcdn.bootstrapcdn.com) and

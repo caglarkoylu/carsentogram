@@ -1,12 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
   <title id="t">CarSenToGram</title>
-  <!-- A cartogram tile: weekly bars before and after the travel ban (dashed line). -->
-  <rect width="512" height="512" rx="112" fill="#1e3a8a"/>
-  <g fill="#fff">
-    <rect x="84" y="330" width="60" height="82" rx="8"/>
-    <rect x="160" y="270" width="60" height="142" rx="8"/>
-    <rect x="292" y="112" width="60" height="300" rx="8"/>
-    <rect x="368" y="216" width="60" height="196" rx="8"/>
+  <!-- The U.S. sentiment series from Sentiment View, drawn from data/states.json:
+       weekly positive (blue) and negative (orange) tweets around the travel ban (dashed line). -->
+  <rect width="512" height="512" rx="56" fill="#fff"/>
+  <g fill="#67a9cf">
+    <rect x="16" y="288.7" width="48" height="7.3"/>
+    <rect x="70" y="286.5" width="48" height="9.5"/>
+    <rect x="124" y="285.9" width="48" height="10.1"/>
+    <rect x="178" y="254.9" width="48" height="41.1"/>
+    <rect x="286" y="26.0" width="48" height="270.0"/>
+    <rect x="340" y="213.3" width="48" height="82.7"/>
+    <rect x="394" y="231.8" width="48" height="64.2"/>
+    <rect x="448" y="233.6" width="48" height="62.4"/>
   </g>
-  <path d="M256 84V428" stroke="#fdc086" stroke-width="16" stroke-dasharray="38 24"/>
+  <g fill="#ef8a62">
+    <rect x="16" y="296.0" width="48" height="4.8"/>
+    <rect x="70" y="296.0" width="48" height="6.4"/>
+    <rect x="124" y="296.0" width="48" height="6.8"/>
+    <rect x="178" y="296.0" width="48" height="32.0"/>
+    <rect x="286" y="296.0" width="48" height="180.0"/>
+    <rect x="340" y="296.0" width="48" height="53.8"/>
+    <rect x="394" y="296.0" width="48" height="42.2"/>
+    <rect x="448" y="296.0" width="48" height="47.1"/>
+  </g>
+  <path d="M256 20V492" stroke="#4d4d4d" stroke-width="16" stroke-dasharray="44 26"/>
 </svg>

@@ -46,7 +46,7 @@ export function About({ onClose }) {
     <h3>Versions</h3>
     <dl>
       <dt>2.0</dt><dd>Rebuilt with new source code to match the figures in the paper. Each state now opens its own tweets. Adds figure export, exact values, tweet filters and shareable links.</dd>
-      <dt>1.0</dt><dd>The original 2018 app, restored from the Internet Archive and kept unchanged. <a href="archive/">Open the archived version</a>. It shows the same tweets, all from Washington, D.C., for every state.</dd>
+      <dt>1.0</dt><dd>The original 2018 app, kept unchanged. <a href="archive/">Open the archived version</a>. It shows the same tweets, all from Washington, D.C., for every state.</dd>
     </dl>
     <h3>About the data</h3>
     <ul>
