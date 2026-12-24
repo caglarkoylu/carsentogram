@@ -12,55 +12,65 @@ tile-grid cartogram of U.S. states, with topic, sentiment and weekly-distributio
 > *Cartography and Geographic Information Science*, 46(1), 57–71.
 > https://doi.org/10.1080/15230406.2018.1510343
 
-## Two versions
+## Versions
 
 | Version | Folder | Address |
 |---|---|---|
-| Original app, restored from the Web Archive | repository root | https://caglarkoylu.github.io/carsentogram/ |
-| Rebuilt, editable version matching the paper's figures | [`v2/`](v2/) | https://caglarkoylu.github.io/carsentogram/v2/ |
+| 2.0, new source code, matches the paper's figures | repository root | https://caglarkoylu.github.io/carsentogram/ |
+| 1.0, the original 2018 app, unchanged | [`archive/`](archive/) | https://caglarkoylu.github.io/carsentogram/archive/ |
 
-### Editing v2
+`v2/` only redirects to the main page, where version 2.0 now lives. Planned work is in [TODO.md](TODO.md).
+
+## Editing the app
 
 There is no build step: edit a file, push, and GitHub Pages serves it. It uses React and D3,
-loaded from cdn.jsdelivr.net at the versions pinned in `v2/index.html`.
+loaded from cdn.jsdelivr.net at the versions pinned in `index.html`. The interface style follows
+FlowMapper; the figure itself keeps the paper's design.
 
-- `v2/src/constants.js`: colors, topic names, titles, week labels, figure dimensions
-- `v2/src/figure.js`: keyword clouds and the tile cartogram (Figures 3, 4 and 6)
-- `v2/src/tweetview.js`: Tweet View (Figure 5)
-- `v2/src/charts.js`: bar charts; `model.js`: data totals and tile sizes; `clouds.js`: word layout
-- `v2/src/app.js`: toolbar, captions, tooltip and help text
-- `v2/data/*.json`: the data extracted from the original bundle
+- `src/constants.js`: colors, topic names, titles, week labels, figure dimensions
+- `src/figure.js`: keyword clouds and the tile cartogram (Figures 3, 4 and 6)
+- `src/tweetview.js`: Tweet View (Figure 5)
+- `src/charts.js`: bar charts; `model.js`: data totals and tile sizes; `clouds.js`: word layout
+- `src/dialogs.js`: Help and About, including the version number and history
+- `src/app.js`: top bar, controls, captions, tooltip and shareable page address
+- `data/states.json`, `data/keywords.json`: extracted from the original app
+- `data/tweets.json`: built by `tools/build_tweets.py`
 
-Data limits: the 500 archived sample tweets are all from the first week after the ban and carry
-no state, so Tweet View shows the same sample for every state. Montana is not in the data.
+### Tweets by state
 
-Differences from the original app: in Sentiment View, tiles are sized by extreme tweets, as the
-paper describes; relative scaling uses one 0-100% scale for all tiles; and relative Distribution
-View shows each week's share of the state's own tweets (in the original, that switch had no
-visible effect).
+The original app showed the same tweets for every state. Its data file had been cut to 500
+tweets, all from Washington, D.C. An earlier commit of the original repository
+(`a772fbd` in https://github.com/rl-grimey/paper) still holds 104,989 tweets by state, and
+version 2.0 shows a random sample of up to 100 of them per state. They cover only the first week
+after the ban and only positive or negative tweets. Alaska and South Dakota have none in that
+week. Account names and links are removed. Montana is not in the data at all.
 
-## About this deployment
+### Differences from the original app
 
-The original React app was hosted at `ryan-p-larson.github.io/paper/`. Its source repository
-was later replaced with a placeholder, so the original source code isn't available. This
-deployment restores the **compiled production build** captured by the Internet Archive on
-2020-09-19:
+In Sentiment View, tiles are sized by extreme tweets, as the paper describes; relative scaling
+uses one 0-100% scale for all tiles; and relative Distribution View shows each week's share of
+the state's own tweets (in the original, that switch had no visible effect).
+
+## About the archived version
+
+The original React app was hosted at `ryan-p-larson.github.io/paper/`. `archive/` holds the
+**compiled production build** captured by the Internet Archive on 2020-09-19:
 
 https://web.archive.org/web/20200919063532/https://ryan-p-larson.github.io/paper/
 
-All data (state tiles, topics, sentiments, sample tweets) is embedded in the JavaScript
-bundle, so the site is fully static.
+Its React source is at https://github.com/rl-grimey/paper. All its data is embedded in the
+JavaScript bundle, so it is fully static.
 
 ### Changes from the archived build
 
-The site files in the repository root are byte-for-byte the archived files, except:
+The files in `archive/` are byte-for-byte the archived files, except:
 
 - `index.html`: asset paths changed from `/paper/...` to relative `./...`.
 - `static/js/main.243aca32.js`: two minimal patches
   - webpack public path `"/paper/"` → `"./"`
   - service-worker registration disabled (`if("serviceWorker"in navigator)` → `if(!1)`),
     because the original `service-worker.js` wasn't archived.
-- `.nojekyll` added so GitHub Pages serves the files as is.
+- `.nojekyll` (repository root) added so GitHub Pages serves the files as is.
 
 External dependencies loaded at runtime: Bootstrap 3.3.7 CSS (maxcdn.bootstrapcdn.com) and
 the Roboto font (Google Fonts).

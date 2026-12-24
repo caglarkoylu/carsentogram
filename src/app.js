@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as d3 from 'd3';
-import { html, TOPICS, VIEWS, WEEK_LABELS } from './constants.js';
+import { html, TOPICS, topicById, VIEWS, WEEK_LABELS, ORANGE, BLUE } from './constants.js';
 import { buildModel, sum } from './model.js';
 import { Figure } from './figure.js';
 import { TweetView } from './tweetview.js';
+import { About, Help } from './dialogs.js';
 import { exportFigure } from './export.js';
 
 const Choice = ({ label, value, options, onChange }) => html`
-  <div className="choice" role="group" aria-label=${label}><b>${label}</b>
+  <div className="choice" role="group" aria-label=${label}><b>${label}</b><div className="segments">
     ${options.map(([v, text]) => html`<button key=${v} aria-pressed=${v === value} onClick=${() => onChange(v)}>${text}</button>`)}
-  </div>`;
+  </div></div>`;
 
 const CAPTIONS = {
   topics: 'Bar segments show topics, colored as in the keyword clouds. Click a cloud to highlight its topic; click a tile to open the Tweet View.',
@@ -43,32 +44,40 @@ function Tooltip({ hover, view }) {
     ${rows.map(([k, v]) => html`<div key=${k} className="row"><span>${k}</span><span>${v}</span></div>`)}</div>`;
 }
 
-const Help = ({ onClose }) => {
-  const ref = useRef();
-  useEffect(() => { ref.current.showModal(); }, []);
-  return html`<dialog ref=${ref} className="help" onClose=${onClose} aria-labelledby="help-title">
-    <h2 id="help-title">How to read CarSenToGram</h2>
-    <p>Each tile is a U.S. state, placed roughly where it sits on the map. Its bars are eight weeks of immigration tweets: four before and four after the first travel ban of 27 January 2017, marked by the dashed line. The framed tile combines all states.</p>
-    <h3>Cartograms</h3>
-    <p><b>Topic View</b> stacks each week’s tweets by topic. <b>Sentiment View</b> shows positive tweets above and negative tweets below the middle line. <b>Distribution View</b> shows the number of tweets.</p>
-    <h3>Data View</h3>
-    <p><b>Absolute</b> scales bars to the tile’s busiest week, so compare heights within a tile, not between tiles. <b>Relative</b> shows percentages, which can be compared between states but say nothing about how many tweets there were.</p>
-    <h3>Tile Sizing</h3>
-    <p>Tiles grow with the number of <b>Tweets</b> (extreme tweets in Sentiment View) or with <b>Population</b>. A minimum size keeps small states readable.</p>
-    <h3>Source</h3>
-    <p>Koylu, C., Larson, R., Dietrich, B. J., & Lee, K.-P. (2019). <a href="https://doi.org/10.1080/15230406.2018.1510343">CarSenToGram: geovisual text analytics for exploring spatiotemporal variation in public discourse on Twitter</a>. Cartography and Geographic Information Science, 46(1), 57–71.</p>
-    <button onClick=${() => ref.current.close()}>Close</button>
-  </dialog>`;
-};
+// The settings live in the page address, so that a view can be shared:
+// #view=sents&scaling=relative&sizing=population&topic=2&state=WI
+const ALLOWED = { view: Object.keys(VIEWS), scaling: ['absolute', 'relative'], sizing: ['tweets', 'population'], topic: TOPICS.map(t => `${t.id}`) };
+function readAddress(model) {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const get = key => ALLOWED[key].find(v => v === params.get(key));
+  const topic = get('topic');
+  return {
+    view: get('view') || 'topics', scaling: get('scaling') || 'absolute', sizing: get('sizing') || 'tweets',
+    topic: topic === undefined ? null : +topic,
+    tile: [model.us, ...model.states].find(t => t.abbrv === params.get('state')),
+  };
+}
 
-function App({ model, keywords, tweets }) {
-  const [view, setView] = useState('topics');
-  const [scaling, setScaling] = useState('absolute');
-  const [sizing, setSizing] = useState('tweets');
-  const [topic, setTopic] = useState(null);
-  const [open, setOpen] = useState(null);
+const swatch = (name, color) => html`<span key=${name}><i style=${{ background: color }} />${name}</span>`;
+function Key({ view, topic, onClear }) {
+  const highlighted = topicById.get(topic);
+  return html`<div className="key">
+    ${view === 'topics' && highlighted && html`${swatch(`Highlighting ${highlighted.name}`, highlighted.color)}
+      <button className="button" onClick=${onClear}>Show all topics</button>`}
+    ${view === 'sents' && [swatch('Positive', BLUE), swatch('Negative', ORANGE)]}
+    ${view === 'counts' && [swatch('Before the ban', ORANGE), swatch('After the ban', BLUE)]}
+    <span><i className="dash" />Travel ban, January 27, 2017</span></div>`;
+}
+
+function App({ model, keywords }) {
+  const [start] = useState(() => readAddress(model));
+  const [view, setView] = useState(start.view);
+  const [scaling, setScaling] = useState(start.scaling);
+  const [sizing, setSizing] = useState(start.sizing);
+  const [topic, setTopic] = useState(start.topic);
+  const [open, setOpen] = useState(start.tile ? { tile: start.tile, week: null } : null);
   const [hover, setHover] = useState(null);
-  const [help, setHelp] = useState(false);
+  const [menu, setMenu] = useState(null);
   const svg = useRef();
   const relative = scaling === 'relative';
 
@@ -78,34 +87,45 @@ function App({ model, keywords, tweets }) {
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   }, []);
+  useEffect(() => {
+    const params = new URLSearchParams({ view, scaling, sizing });
+    if (topic !== null) params.set('topic', topic);
+    if (open) params.set('state', open.tile.abbrv);
+    history.replaceState(null, '', `#${params}`);
+  }, [view, scaling, sizing, topic, open]);
 
   const save = type => exportFigure(svg.current, `carsentogram-${view}-${scaling}`, type);
   return html`
-    <nav>
-      <h1 title="Cartographic Topic and Sentiment Visualization of Immigrant-related Tweets before and after the 2017 Travel Ban">CarSenToGram</h1>
+    <header className="top">
+      <h1 className="brand" title="Cartographic Topic and Sentiment Visualization of Immigrant-related Tweets before and after the 2017 Travel Ban"><img src="assets/carsentogram-mark.svg" alt="" />CarSenToGram</h1>
+      <button className="link" onClick=${() => setMenu('help')}>Help</button>
+      <button className="link" onClick=${() => setMenu('about')}>About</button>
+      <a className="lab" href="https://www.geo-social.com/" target="_blank" rel="noopener noreferrer"><img src="assets/geo-social-logo.png" width="1296" height="362" alt="Geo-Social Lab" /></a>
+    </header>
+    <div className="controls">
       <${Choice} label="Cartograms" value=${view} onChange=${setView} options=${Object.entries(VIEWS).map(([k, v]) => [k, v.button])} />
       <${Choice} label="Data View" value=${scaling} onChange=${setScaling} options=${[['absolute', 'Absolute'], ['relative', 'Relative']]} />
       <${Choice} label="Tile Sizing" value=${sizing} onChange=${setSizing} options=${[['tweets', 'Tweets'], ['population', 'Population']]} />
-      <div className="choice" role="group" aria-label="Save figure"><b>Save</b>
-        <button onClick=${() => save('svg')}>SVG</button><button onClick=${() => save('png')}>PNG</button></div>
-      <button className="help-button" onClick=${() => setHelp(true)}>Help</button>
-    </nav>
+      <div className="choice save" role="group" aria-label="Save figure"><b>Save figure</b>
+        <button className="button" onClick=${() => save('svg')}>SVG</button><button className="button" onClick=${() => save('png')}>PNG</button></div>
+    </div>
     <main>
+      <${Key} view=${view} topic=${topic} onClear=${() => setTopic(null)} />
       <div className="figure"><${Figure} ...${{ model, keywords, view, relative, sizing, topic }} svgRef=${svg}
         onTopic=${id => setTopic(t => t === id ? null : id)} onHover=${setHover}
         onOpen=${(tile, week) => { setHover(null); setOpen({ tile, week }); }} /></div>
       <p className="caption">${CAPTIONS[view]} ${SCALING[relative ? view : 'absolute']}</p>
     </main>
     ${hover && html`<${Tooltip} hover=${hover} view=${view} />`}
-    ${open && html`<${TweetView} ...${open} ...${{ view, relative, topic, tweets }} onClose=${() => setOpen(null)} />`}
-    ${help && html`<${Help} onClose=${() => setHelp(false)} />`}`;
+    ${open && html`<${TweetView} ...${open} ...${{ view, relative, topic }} onClose=${() => setOpen(null)} />`}
+    ${menu === 'help' && html`<${Help} onClose=${() => setMenu(null)} />`}
+    ${menu === 'about' && html`<${About} onClose=${() => setMenu(null)} />`}`;
 }
 
 const root = createRoot(document.getElementById('root'));
 try {
-  const [states, keywords, tweets] = await Promise.all(['states', 'keywords', 'tweets'].map(n => d3.json(`data/${n}.json`)));
-  // The same 100 sample tweets the original app showed.
-  root.render(html`<${App} model=${buildModel(states)} keywords=${keywords} tweets=${tweets.slice(100, 200)} />`);
+  const [states, keywords] = await Promise.all(['states', 'keywords'].map(n => d3.json(`data/${n}.json`)));
+  root.render(html`<${App} model=${buildModel(states)} keywords=${keywords} />`);
 } catch (e) {
   console.error(e);
   root.render(html`<p className="loading">The data could not be loaded. Please reload the page.</p>`);
